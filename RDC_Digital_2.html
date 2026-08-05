@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>RDC Digital - Relatório Diário de Campo</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f2f1ec;
+    color: #2c2c2a;
+    padding-bottom: 60px;
+  }
+  .topbar {
+    background: #26215c;
+    color: #fff;
+    padding: 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar h1 { font-size: 16px; margin: 0 0 2px; font-weight: 500; }
+  .topbar p { font-size: 12px; margin: 0; opacity: 0.75; }
+  .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    border: 0.5px solid #d3d1c7;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0 0 12px;
+    color: #26215c;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: #5f5e5a;
+    margin-bottom: 4px;
+    margin-top: 10px;
+  }
+  label:first-child { margin-top: 0; }
+  select, input[type=text], input[type=date], input[type=time], textarea {
+    width: 100%;
+    font-size: 15px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid #b4b2a9;
+    background: #fff;
+    color: #2c2c2a;
+    font-family: inherit;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .worker-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    border: 1px solid #e2e0d8;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: #fafaf7;
+  }
+  .worker-row .wname { font-size: 14px; font-weight: 500; }
+  .worker-row .wfunc { font-size: 12px; color: #888780; margin-bottom: 4px; }
+  .worker-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .worker-fields label { font-size: 11px; margin: 0 0 2px; }
+  .worker-fields select, .worker-fields input { font-size: 13px; padding: 6px; }
+  .radio-group { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+  .radio-group label { display: flex; align-items: center; gap: 5px; font-size: 13px; color: #2c2c2a; margin: 0; }
+  .radio-group input { width: auto; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stop-item {
+    border: 1px solid #e2e0d8;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: #fafaf7;
+  }
+  .stop-item .three { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stop-item textarea { min-height: 40px; margin-top: 6px; }
+  .service-item { border: 1px solid #e2e0d8; border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #fafaf7; position: relative; }
+  .service-item .svc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .service-item textarea { min-height: 50px; }
+  .service-item .svc-remove { position: absolute; top: 8px; right: 8px; background: none; border: none; color: #a32d2d; font-size: 12px; padding: 2px 6px; width: auto; margin: 0; }
+  .pct-wrap { display: flex; align-items: center; gap: 6px; }
+  .pct-wrap input[type=number] { width: 100%; }
+  .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .photo-thumb { position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid #b4b2a9; }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-thumb .rm { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.6); color: #fff; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; line-height: 1; padding: 0; margin: 0; }
+  .photo-add-btn { width: 64px; height: 64px; border-radius: 8px; border: 1px dashed #b4b2a9; background: #fff; font-size: 20px; color: #185fa5; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; }
+  .photo-input { display: none; }
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #b4b2a9;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    color: #2c2c2a;
+    margin-top: 6px;
+  }
+  .btn-add { border-style: dashed; color: #185fa5; }
+  .btn-primary {
+    background: #26215c;
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    padding: 14px;
+  }
+  .btn-primary:active { opacity: 0.85; }
+  #sigCanvas {
+    width: 100%;
+    height: 140px;
+    border: 1px solid #b4b2a9;
+    border-radius: 8px;
+    background: #fff;
+    touch-action: none;
+    display: block;
+  }
+  .sig-actions { display: flex; gap: 8px; margin-top: 6px; }
+  .sig-actions button { flex: 1; padding: 8px; font-size: 12px; }
+  .status-msg {
+    display: none;
+    background: #eaf3de;
+    color: #173404;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #b4b2a9;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .tab-btn.active { background: #26215c; color: #fff; border-color: #26215c; }
+  .hidden { display: none !important; }
+  .record {
+    border: 1px solid #e2e0d8;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .record .rtitle { font-weight: 500; font-size: 14px; margin-bottom: 2px; }
+  .record .rmeta { color: #888780; font-size: 12px; margin-bottom: 6px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #e1f5ee;
+    color: #04342c;
+    margin-right: 4px;
+  }
+  .small-note { font-size: 12px; color: #888780; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>RDC Digital &mdash; Relatório Diário de Campo</h1>
+  <p>Exaustão do Moegão / Terminais Outeirinhos</p>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" id="tabFillBtn" onclick="showTab('fill')">Preencher</button>
+    <button class="tab-btn" id="tabViewBtn" onclick="showTab('view')">Registros</button>
+  </div>
+
+  <div id="statusMsg" class="status-msg"></div>
+
+  <!-- ==================== FILL TAB ==================== -->
+  <div id="tabFill">
+    <form id="rdcForm">
+
+      <div class="card">
+        <h2>Identificação</h2>
+        <label for="encarregado">Encarregado / equipe</label>
+        <select id="encarregado" required></select>
+
+        <div class="two-col">
+          <div>
+            <label for="data">Data</label>
+            <input type="date" id="data" required>
+          </div>
+          <div>
+            <label for="local">Local</label>
+            <input type="text" id="local" placeholder="ex: Moegão / Doca">
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <label for="horaInicio">Início expediente</label>
+            <input type="time" id="horaInicio">
+          </div>
+          <div>
+            <label for="horaFim">Término expediente</label>
+            <input type="time" id="horaFim">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Mão de obra</h2>
+        <div id="workersList"></div>
+        <button type="button" class="btn btn-add" onclick="addExtraWorker()">+ adicionar colaborador extra</button>
+      </div>
+
+      <div class="card">
+        <h2>Descrição do serviço</h2>
+        <div id="servicesList"></div>
+        <button type="button" class="btn btn-add" onclick="addService()">+ adicionar descrição de serviço</button>
+      </div>
+
+      <div class="card">
+        <h2>Condições climáticas</h2>
+        <label>Manhã</label>
+        <div class="radio-group">
+          <label><input type="radio" name="climaManha" value="Bom"> Bom</label>
+          <label><input type="radio" name="climaManha" value="Umidade alta"> Umidade alta</label>
+          <label><input type="radio" name="climaManha" value="Chuva"> Chuva</label>
+        </div>
+        <label style="margin-top:14px;">Tarde</label>
+        <div class="radio-group">
+          <label><input type="radio" name="climaTarde" value="Bom"> Bom</label>
+          <label><input type="radio" name="climaTarde" value="Umidade alta"> Umidade alta</label>
+          <label><input type="radio" name="climaTarde" value="Chuva"> Chuva</label>
+        </div>
+        <label for="climaComentarios">Comentários</label>
+        <textarea id="climaComentarios" placeholder="Observações sobre o clima, se houve parada por chuva etc."></textarea>
+      </div>
+
+      <div class="card">
+        <h2>Paralisações</h2>
+        <div id="stopsList"></div>
+        <button type="button" class="btn btn-add" onclick="addStop()">+ adicionar paralisação</button>
+      </div>
+
+      <div class="card">
+        <h2>Detalhamento de PT</h2>
+        <div id="ptList"></div>
+        <button type="button" class="btn btn-add" onclick="addPT()">+ adicionar PT</button>
+      </div>
+
+      <div class="card">
+        <h2>Assinatura do encarregado</h2>
+        <canvas id="sigCanvas"></canvas>
+        <div class="sig-actions">
+          <button type="button" class="btn" onclick="clearSignature()">Limpar</button>
+        </div>
+        <p class="small-note">Assine com o dedo na tela.</p>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Enviar RDC do dia</button>
+    </form>
+  </div>
+
+  <!-- ==================== VIEW TAB ==================== -->
+  <div id="tabView" class="hidden">
+    <div class="card">
+      <h2>Filtrar por data</h2>
+      <input type="date" id="filterDate">
+    </div>
+    <div id="recordsList"></div>
+  </div>
+
+</div>
+
+<script>
+const TEAMS = {
+  "MOISES AREDES - MANUTENÇÃO": [
+    ["ADALBERTO DOS SANTOS FILHO","MECANICO MONTADOR"],
+    ["DANIEL BARBOSA","SOLDADOR"],
+    ["ÉDSON RODRIGUES DOS SANTOS","MECANICO MONTADOR"],
+    ["KAUAN LIBERATO DOS SANTOS","AJUDANTE"],
+    ["PAULO BARBOSA PINTO","MECANICO MONTADOR"],
+    ["JEFFERSON","MECANICO MONTADOR"]
+  ],
+  "DARCILLAMIS FELIPE - ELÉTRICA": [
+    ["WESLLEY DA SILVA FREITAS","ELETRICISTA F/C"]
+  ],
+  "JOSE PEDRO - MANUTENÇÃO": [
+    ["JOSE CARLOS DE SA RIBEIRO","MECANICO"],
+    ["VALDEMIR SOUZA DE LIMA","CALDEREIRO"],
+    ["ANTONIO SANTOS","MECANICO"]
+  ],
+  "ADEMILSON SILVA DE OLIVEIRA - ANDAIME": [
+    ["PAULO ROBERTO DOS SANTOS SILVA","MONTADOR DE ANDAIME"],
+    ["BRENO M. OLIVEIRA","MONTADOR DE ANDAIME"],
+    ["JEAN CARLOS SILVA","MONTADOR DE ANDAIME"]
+  ],
+  "MARCIO BISPO - CIVIL": [
+    ["ANDERSON SILVA DAVID","AJUDANTE"],
+    ["ANDRE LUIZ AUGUSTINHO ALEXANDRE","AJUDANTE"],
+    ["FERNANDO GOMES DE LIMA MACANARO","PINTOR INDUSTRIAL"],
+    ["JOSE JOÃO DA SILVA","PEDREIRO"]
+  ]
+};
+
+let extraCount = 0;
+let stopCount = 0;
+let ptCount = 0;
+let serviceCount = 0;
+
+function init() {
+  const sel = document.getElementById('encarregado');
+  Object.keys(TEAMS).forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k; opt.textContent = k;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', renderWorkers);
+  document.getElementById('data').valueAsDate = new Date();
+  renderWorkers();
+  addService();
+  addStop();
+  addPT();
+  setupSignature();
+  document.getElementById('rdcForm').addEventListener('submit', handleSubmit);
+  document.getElementById('filterDate').addEventListener('change', loadRecords);
+}
+
+function renderWorkers() {
+  const team = TEAMS[document.getElementById('encarregado').value] || [];
+  const list = document.getElementById('workersList');
+  list.innerHTML = '';
+  extraCount = 0;
+  team.forEach((w, i) => {
+    list.appendChild(workerRow(w[0], w[1], i));
+  });
+}
+
+function workerRow(name, func, idx) {
+  const div = document.createElement('div');
+  div.className = 'worker-row';
+  div.innerHTML = `
+    <div class="wname">${name}</div>
+    <div class="wfunc">${func}</div>
+    <div class="worker-fields">
+      <div>
+        <label>Presença</label>
+        <select data-role="presenca">
+          <option value="Presente">Presente</option>
+          <option value="Falta">Falta</option>
+        </select>
+      </div>
+      <div>
+        <label>Início</label>
+        <input type="time" data-role="inicio">
+      </div>
+      <div>
+        <label>Término</label>
+        <input type="time" data-role="termino">
+      </div>
+    </div>
+  `;
+  div.dataset.name = name;
+  div.dataset.funcao = func;
+  return div;
+}
+
+function addExtraWorker() {
+  extraCount++;
+  const list = document.getElementById('workersList');
+  const div = document.createElement('div');
+  div.className = 'worker-row';
+  div.innerHTML = `
+    <label>Nome do colaborador extra</label>
+    <input type="text" data-role="extraname" placeholder="Nome completo">
+    <label>Função</label>
+    <input type="text" data-role="extrafunc" placeholder="Função">
+    <div class="worker-fields">
+      <div>
+        <label>Presença</label>
+        <select data-role="presenca">
+          <option value="Presente">Presente</option>
+          <option value="Falta">Falta</option>
+        </select>
+      </div>
+      <div>
+        <label>Início</label>
+        <input type="time" data-role="inicio">
+      </div>
+      <div>
+        <label>Término</label>
+        <input type="time" data-role="termino">
+      </div>
+    </div>
+  `;
+  div.dataset.extra = "true";
+  list.appendChild(div);
+}
+
+function addService() {
+  serviceCount++;
+  const id = 'svc_' + serviceCount;
+  const div = document.createElement('div');
+  div.className = 'service-item';
+  div.id = id;
+  div.innerHTML = `
+    <button type="button" class="svc-remove" onclick="removeService('${id}')">remover</button>
+    <label>Descrição do serviço</label>
+    <textarea data-role="descricao" placeholder="Descreva a atividade executada..."></textarea>
+    <div class="svc-row">
+      <div>
+        <label>% concluído</label>
+        <div class="pct-wrap">
+          <input type="number" data-role="percentual" min="0" max="100" step="5" placeholder="0-100">
+          <span>%</span>
+        </div>
+      </div>
+      <div>
+        <label>Status</label>
+        <select data-role="status">
+          <option value="Em andamento">Em andamento</option>
+          <option value="Concluído">Concluído</option>
+        </select>
+      </div>
+    </div>
+    <label>Fotos da atividade</label>
+    <div class="photo-strip" data-role="photostrip">
+      <label class="photo-add-btn">
+        <input type="file" class="photo-input" accept="image/*" multiple onchange="addPhotos('${id}', this)">
+        +
+      </label>
+    </div>
+  `;
+  document.getElementById('servicesList').appendChild(div);
+}
+
+async function addPhotos(serviceId, input) {
+  const strip = document.querySelector(`#${serviceId} [data-role=photostrip]`);
+  const addBtn = strip.querySelector('.photo-add-btn');
+  const currentCount = strip.querySelectorAll('.photo-thumb').length;
+  const remaining = 2 - currentCount;
+  if (remaining <= 0) {
+    alert('Máximo de 2 fotos por atividade.');
+    input.value = '';
+    return;
+  }
+  const files = Array.from(input.files || []).slice(0, remaining);
+  if ((input.files || []).length > remaining) {
+    alert(`Só é possível adicionar mais ${remaining} foto(s) nesta atividade (limite de 2).`);
+  }
+  for (const file of files) {
+    try {
+      const dataUrl = await compressImage(file, 900, 0.6);
+      const thumb = document.createElement('div');
+      thumb.className = 'photo-thumb';
+      thumb.innerHTML = `<img src="${dataUrl}"><button type="button" class="rm" onclick="this.parentElement.remove(); document.querySelector('#${serviceId} [data-role=photostrip] .photo-add-btn').style.display='flex';">×</button>`;
+      thumb.dataset.photo = dataUrl;
+      strip.insertBefore(thumb, addBtn);
+    } catch (e) { console.error('erro ao processar foto', e); }
+  }
+  if (strip.querySelectorAll('.photo-thumb').length >= 2) {
+    addBtn.style.display = 'none';
+  }
+  input.value = '';
+}
+
+function compressImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxDim) { height = height * (maxDim / width); width = maxDim; }
+        else if (height > maxDim) { width = width * (maxDim / height); height = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function removeService(id) {
+  const list = document.getElementById('servicesList');
+  if (list.children.length <= 1) { alert('Deixe pelo menos uma descrição de serviço.'); return; }
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function addStop() {
+  stopCount++;
+  const id = 'stop_' + stopCount;
+  const div = document.createElement('div');
+  div.className = 'stop-item';
+  div.id = id;
+  div.innerHTML = `
+    <div class="three">
+      <div>
+        <label>Início</label>
+        <input type="time" data-role="inicio">
+      </div>
+      <div>
+        <label>Término</label>
+        <input type="time" data-role="termino">
+      </div>
+    </div>
+    <label>Motivo</label>
+    <textarea data-role="motivo" placeholder="Motivo da paralisação"></textarea>
+  `;
+  document.getElementById('stopsList').appendChild(div);
+}
+
+function addPT() {
+  ptCount++;
+  const div = document.createElement('div');
+  div.className = 'stop-item';
+  div.innerHTML = `
+    <label>Número da PT</label>
+    <input type="text" data-role="numero" placeholder="PT nº">
+    <div class="three" style="margin-top:6px;">
+      <div>
+        <label>Liberação</label>
+        <input type="time" data-role="liberacao">
+      </div>
+      <div>
+        <label>Término</label>
+        <input type="time" data-role="terminoPT">
+      </div>
+    </div>
+  `;
+  document.getElementById('ptList').appendChild(div);
+}
+
+// ---- Signature pad ----
+let sigCtx, drawing = false;
+function setupSignature() {
+  const canvas = document.getElementById('sigCanvas');
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.offsetWidth * ratio;
+  canvas.height = canvas.offsetHeight * ratio;
+  sigCtx = canvas.getContext('2d');
+  sigCtx.scale(ratio, ratio);
+  sigCtx.strokeStyle = '#2c2c2a';
+  sigCtx.lineWidth = 2;
+  sigCtx.lineCap = 'round';
+
+  function pos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+  }
+  function start(e) { drawing = true; const p = pos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); e.preventDefault(); }
+  function move(e) { if (!drawing) return; const p = pos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); e.preventDefault(); }
+  function end() { drawing = false; }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', move, { passive: false });
+  canvas.addEventListener('touchend', end);
+}
+function clearSignature() {
+  const canvas = document.getElementById('sigCanvas');
+  sigCtx.clearRect(0, 0, canvas.width, canvas.height);
+}
+function signatureIsEmpty() {
+  const canvas = document.getElementById('sigCanvas');
+  const blank = document.createElement('canvas');
+  blank.width = canvas.width; blank.height = canvas.height;
+  return canvas.toDataURL() === blank.toDataURL();
+}
+
+// ---- Submit ----
+async function handleSubmit(e) {
+  e.preventDefault();
+
+  const encarregado = document.getElementById('encarregado').value;
+  const data = document.getElementById('data').value;
+  if (!data) { alert('Selecione a data.'); return; }
+
+  const workers = [];
+  document.querySelectorAll('#workersList .worker-row').forEach(row => {
+    if (row.dataset.extra === "true") {
+      const name = row.querySelector('[data-role=extraname]').value;
+      if (!name) return;
+      workers.push({
+        nome: name,
+        funcao: row.querySelector('[data-role=extrafunc]').value,
+        presenca: row.querySelector('[data-role=presenca]').value,
+        inicio: row.querySelector('[data-role=inicio]').value,
+        termino: row.querySelector('[data-role=termino]').value,
+        extra: true
+      });
+    } else {
+      workers.push({
+        nome: row.dataset.name,
+        funcao: row.dataset.funcao,
+        presenca: row.querySelector('[data-role=presenca]').value,
+        inicio: row.querySelector('[data-role=inicio]').value,
+        termino: row.querySelector('[data-role=termino]').value,
+        extra: false
+      });
+    }
+  });
+
+  const services = [];
+  document.querySelectorAll('#servicesList .service-item').forEach(row => {
+    const descricao = row.querySelector('[data-role=descricao]').value;
+    const percentual = row.querySelector('[data-role=percentual]').value;
+    const status = row.querySelector('[data-role=status]').value;
+    const fotos = Array.from(row.querySelectorAll('.photo-thumb')).map(t => t.dataset.photo);
+    if (descricao || percentual || fotos.length) services.push({ descricao, percentual, status, fotos });
+  });
+
+  const stops = [];
+  document.querySelectorAll('#stopsList .stop-item').forEach(row => {
+    const inicio = row.querySelector('[data-role=inicio]').value;
+    const termino = row.querySelector('[data-role=termino]').value;
+    const motivo = row.querySelector('[data-role=motivo]').value;
+    if (inicio || termino || motivo) stops.push({ inicio, termino, motivo });
+  });
+
+  const pts = [];
+  document.querySelectorAll('#ptList .stop-item').forEach(row => {
+    const numero = row.querySelector('[data-role=numero]').value;
+    const liberacao = row.querySelector('[data-role=liberacao]').value;
+    const terminoPT = row.querySelector('[data-role=terminoPT]').value;
+    if (numero || liberacao || terminoPT) pts.push({ numero, liberacao, terminoPT });
+  });
+
+  const climaManha = document.querySelector('input[name=climaManha]:checked');
+  const climaTarde = document.querySelector('input[name=climaTarde]:checked');
+
+  const record = {
+    encarregado,
+    data,
+    local: document.getElementById('local').value,
+    horaInicio: document.getElementById('horaInicio').value,
+    horaFim: document.getElementById('horaFim').value,
+    workers,
+    services,
+    climaManha: climaManha ? climaManha.value : '',
+    climaTarde: climaTarde ? climaTarde.value : '',
+    climaComentarios: document.getElementById('climaComentarios').value,
+    stops,
+    pts,
+    assinatura: signatureIsEmpty() ? null : document.getElementById('sigCanvas').toDataURL(),
+    enviadoEm: new Date().toISOString()
+  };
+
+  const key = `rdc:${data}:${encarregado.replace(/[^a-zA-Z0-9]/g, '_')}`;
+
+  try {
+    const result = await window.storage.set(key, JSON.stringify(record), true);
+    if (!result) throw new Error('sem resultado');
+    showStatus('RDC enviado com sucesso. Obrigado!');
+    document.getElementById('rdcForm').reset();
+    document.getElementById('data').valueAsDate = new Date();
+    renderWorkers();
+    document.getElementById('servicesList').innerHTML = ''; serviceCount = 0; addService();
+    document.getElementById('stopsList').innerHTML = ''; stopCount = 0; addStop();
+    document.getElementById('ptList').innerHTML = ''; ptCount = 0; addPT();
+    clearSignature();
+    window.scrollTo(0, 0);
+  } catch (err) {
+    console.error(err);
+    alert('Erro ao salvar. Verifique a conexão e tente novamente.');
+  }
+}
+
+function showStatus(msg) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+// ---- Tabs ----
+function showTab(tab) {
+  document.getElementById('tabFill').classList.toggle('hidden', tab !== 'fill');
+  document.getElementById('tabView').classList.toggle('hidden', tab !== 'view');
+  document.getElementById('tabFillBtn').classList.toggle('active', tab === 'fill');
+  document.getElementById('tabViewBtn').classList.toggle('active', tab === 'view');
+  if (tab === 'view') loadRecords();
+}
+
+async function loadRecords() {
+  const listEl = document.getElementById('recordsList');
+  listEl.innerHTML = '<p class="small-note">Carregando...</p>';
+  const filterDate = document.getElementById('filterDate').value;
+  try {
+    const keysResult = await window.storage.list('rdc:', true);
+    const keys = (keysResult && keysResult.keys) ? keysResult.keys : [];
+    if (keys.length === 0) {
+      listEl.innerHTML = '<p class="small-note">Nenhum RDC enviado ainda.</p>';
+      return;
+    }
+    const records = [];
+    for (const k of keys) {
+      if (filterDate && !k.startsWith(`rdc:${filterDate}:`)) continue;
+      try {
+        const r = await window.storage.get(k, true);
+        if (r && r.value) records.push(JSON.parse(r.value));
+      } catch (e) { /* skip missing */ }
+    }
+    records.sort((a, b) => (a.encarregado || '').localeCompare(b.encarregado || ''));
+    if (records.length === 0) {
+      listEl.innerHTML = '<p class="small-note">Nenhum RDC para essa data.</p>';
+      return;
+    }
+    listEl.innerHTML = '';
+    records.forEach(r => {
+      const presentes = r.workers.filter(w => w.presenca === 'Presente').length;
+      const faltas = r.workers.filter(w => w.presenca === 'Falta').length;
+      const services = r.services || [];
+      const concluidos = services.filter(s => s.status === 'Concluído').length;
+      const servicesHtml = services.map(s => {
+        const pct = s.percentual !== '' && s.percentual != null ? `${s.percentual}%` : '—';
+        const fotosHtml = (s.fotos && s.fotos.length)
+          ? `<div class="photo-strip" style="margin-top:4px;">${s.fotos.map(f => `<div class="photo-thumb"><img src="${f}"></div>`).join('')}</div>`
+          : '';
+        return `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #e2e0d8;">
+          <div style="font-size:13px;">${s.descricao || '<em>sem descrição</em>'}</div>
+          <span class="badge">${pct}</span><span class="badge">${s.status || ''}</span>
+          ${fotosHtml}
+        </div>`;
+      }).join('');
+      const div = document.createElement('div');
+      div.className = 'record';
+      div.innerHTML = `
+        <div class="rtitle">${r.encarregado}</div>
+        <div class="rmeta">${r.data} ${r.local ? '· ' + r.local : ''}</div>
+        <span class="badge">${presentes} presentes</span>
+        <span class="badge">${faltas} faltas</span>
+        <span class="badge">${services.length} serviços (${concluidos} concl.)</span>
+        <span class="badge">${r.stops.length} paralisações</span>
+        <span class="badge">${r.assinatura ? 'assinado' : 'sem assinatura'}</span>
+        ${servicesHtml}
+      `;
+      listEl.appendChild(div);
+    });
+  } catch (err) {
+    console.error(err);
+    listEl.innerHTML = '<p class="small-note">Erro ao carregar registros.</p>';
+  }
+}
+
+init();
+</script>
+</body>
+</html>
